@@ -553,7 +553,11 @@ fn display_at(s: &[u8], i: usize, end: usize) -> Option<usize> {
 
 /// `$…$` at `i`: opened before a non-space and not after an ASCII letter or digit, closed on the
 /// same line after a non-space and not before an ASCII word byte (`[A-Za-z0-9_]`, or only `[0-9]`
-/// when `allow_suffix` is set), with no `$` between. Its end.
+/// when `allow_suffix` is set) or `(`, with no `$` between. Its end.
+///
+/// A `$` immediately before `$(` is not a closer: `$(` opens a shell command or arithmetic
+/// expansion, so `echo ONE-$((1+1)); echo TWO-$((2+2))` must stay text instead of pairing the two
+/// expressions into one formula.
 fn inline_at(s: &[u8], i: usize, end: usize, allow_suffix: bool) -> Option<usize> {
     let end = end.min(s.len());
     if i >= end || s[i] != b'$' || (i > 0 && s[i - 1].is_ascii_alphanumeric()) {
@@ -579,7 +583,7 @@ fn inline_at(s: &[u8], i: usize, end: usize, allow_suffix: bool) -> Option<usize
             }
             b'$' => {
                 let blocked = s.get(j + 1).filter(|_| j + 1 < end).is_some_and(|&c| {
-                    if allow_suffix { c.is_ascii_digit() } else { c.is_ascii_alphanumeric() || c == b'_' }
+                    c == b'(' || if allow_suffix { c.is_ascii_digit() } else { c.is_ascii_alphanumeric() || c == b'_' }
                 });
                 return (solid && !blocked).then_some(j + 1);
             }

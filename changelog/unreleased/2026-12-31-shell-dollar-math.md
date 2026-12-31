@@ -1,0 +1,1 @@
+- **Markdown inline dollar math no longer spans shell `$((…))` or `$(…)` expansions.** A `$` immediately before a shell substitution opener (`$(`) is not a math closer, so `echo ONE-$((1+1)); echo TWO-$((2+2))` stays text and wraps; real `$…$` math, including `$((x+1))$` and `math_allow_suffix`, is unchanged.

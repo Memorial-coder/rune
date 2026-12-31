@@ -71,6 +71,28 @@ fn prices_shell_variables_and_lone_dollars_stay_text() {
 }
 
 #[test]
+fn shell_dollar_parens_do_not_open_or_close_inline_math() {
+    let line = "Run echo ONE-$((1+1)); then wait for the marker, and after that run echo TWO-$((2+2)); and report back";
+    assert!(maths(line).is_empty(), "{:?}", maths(line));
+    assert!(streamed(line).is_empty(), "{:?}", streamed(line));
+    assert_eq!(para(line).text, line);
+
+    // One arithmetic expansion, and two command substitutions, also stay text.
+    for src in ["run echo ONE-$((1+1)); and report back", "run stamp=$(date) and name=$(pwd)"] {
+        assert!(maths(src).is_empty(), "{src:?}: {:?}", maths(src));
+        assert!(streamed(src).is_empty(), "{src:?}: {:?}", streamed(src));
+    }
+
+    // Real dollar math still renders, including bodies that start with parentheses; only a
+    // closing `$` followed by another `$(` is excluded.
+    assert_eq!(maths("$((x+1))$"), ["$((x+1))$"]);
+    assert_eq!(maths("$(x+1)$"), ["$(x+1)$"]);
+    assert_eq!(maths("$x^2$ and $y_1$"), ["$x^2$", "$y_1$"]);
+    assert_eq!(maths("$x$ (note)"), ["$x$"]);
+    assert_eq!(maths("run $((1+1)) then see $x^2$ here"), ["$x^2$"]);
+}
+
+#[test]
 fn code_spans_and_fences_hold_no_math() {
     assert!(maths("run `$x$` now").is_empty());
     assert_eq!(maths("`$a` then $b$"), ["$b$"]);
