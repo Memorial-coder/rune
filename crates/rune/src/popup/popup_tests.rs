@@ -861,3 +861,6 @@ mod host_clipboard_tests;
 
 #[path = "host_a11y_tests.rs"]
 mod host_a11y_tests;
+
+#[path = "host_simulated_tests.rs"]
+mod host_simulated_tests;
